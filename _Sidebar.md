@@ -3,7 +3,12 @@
 - [Known issues](known-issues)
 
 ### User guides
+- [Automation](userguide-automation)
+- [Cues](userguide-cues)
+- [Dashboard](userguide-dashboard)
 - [Getting started](userguide-getting-started)
+- [Playlists](userguide-playlists)
+- [Soundscenes](userguide-soundscenes)
 
 ### Architecture
 - [Automation](architecture-automation)
