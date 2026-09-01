@@ -55,6 +55,10 @@ it, mark it as a favourite.
 **[Automation](userguide-automation)** is where you write rules that change the soundtrack for
 you when combat starts or the party reaches a new map.
 
+There is also a bar in the Blacksmith menubar with the same stop controls and a quick menu of your
+favourites, so you can drive a session without the window open -- see
+[the menubar guide](userguide-menubar).
+
 ![The Dashboard tab: Now Playing, Music, Environment and Interface readouts above the Sound Scene, Playlist and Cue racks](https://raw.githubusercontent.com/Drowbe/coffee-pub-minstrel/master/documentation/assets/product-overview.webp)
 
 ## Your first five minutes

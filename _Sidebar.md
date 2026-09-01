@@ -7,6 +7,7 @@
 - [Cues](userguide-cues)
 - [Dashboard](userguide-dashboard)
 - [Getting started](userguide-getting-started)
+- [Menubar](userguide-menubar)
 - [Playlists](userguide-playlists)
 - [Soundscenes](userguide-soundscenes)
 

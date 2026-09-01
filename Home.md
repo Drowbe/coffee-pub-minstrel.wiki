@@ -20,7 +20,8 @@ installed, and what changes on screen the moment it is enabled. Then one guide p
 [sound scenes](userguide-soundscenes) for building reusable audio programs,
 [cues](userguide-cues) for sounds you fire by hand,
 [playlists](userguide-playlists) for your library, and
-[automation](userguide-automation) for rules that change the soundtrack for you.
+[automation](userguide-automation) for rules that change the soundtrack for you, and
+[the menubar](userguide-menubar) for running a session without the window open.
 
 ## Working on Minstrel itself
 
