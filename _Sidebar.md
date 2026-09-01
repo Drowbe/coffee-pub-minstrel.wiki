@@ -1,15 +1,16 @@
 ### Getting started
 - [Home](Home)
+- [Known issues](known-issues)
+
+### User guides
+- [Getting started](userguide-getting-started)
 
 ### Architecture
-- [Minstrel overall](architecture-minstrel)
-- [Window and rendering](architecture-window)
-- [Dashboard](architecture-dashboard)
-- [Playlists](architecture-playlists)
-- [Sound scenes](architecture-soundscenes)
-- [Cues](architecture-cues)
 - [Automation](architecture-automation)
+- [Cues](architecture-cues)
+- [Dashboard](architecture-dashboard)
+- [Minstrel](architecture-minstrel)
+- [Playlists](architecture-playlists)
+- [Soundscenes](architecture-soundscenes)
 - [Storage](architecture-storage)
-
-### Elsewhere
-- [Blacksmith wiki](https://github.com/Drowbe/coffee-pub-blacksmith/wiki)
+- [Window](architecture-window)
