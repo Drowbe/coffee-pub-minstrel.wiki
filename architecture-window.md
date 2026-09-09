@@ -98,10 +98,11 @@ ApplicationV2 **never calls `activateListeners`.** V1 code that lived there simp
 The 1 Hz scene-clock ticker was wired that way, so the Sound Scenes master playhead only ticked if the
 window's very first render happened to be on that tab — and the constant full re-renders of the time
 masked it by repainting anyway. `_onRender` now re-syncs root listeners and the ticker on every render
-and tab switch. `activateListeners` survives as a deprecated shim.
+and tab switch. The V1 `activateListeners` shim has been removed outright — it was dead weight that
+implied a lifecycle hook the framework does not call.
 
-If you add per-render wiring, put it in `_onRender`. Anything you put in `activateListeners` is dead
-code.
+If you add per-render wiring, put it in `_onRender`. Re-introducing an `activateListeners` method would
+be dead code.
 
 ## Targeted DOM updaters
 

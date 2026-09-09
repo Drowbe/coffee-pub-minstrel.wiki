@@ -81,13 +81,44 @@ distinct buckets because the stop verbs need to cancel them **selectively**:
 
 | Timer | Handle | Cancelled by |
 |---|---|---|
-| Music sequence advance | `musicSequenceHandle` | `stopMusicPlayback`, scene stop |
-| Delayed environment start | scheduled handle, `layerType: 'environment'` | `stopEnvironmentPlayback`, scene stop |
-| One-shot recurrence | scheduled handle, `layerType: 'scheduled-one-shot'` | `stopOneShotPlayback`, scene stop |
+| Music sequence advance | `musicSequenceHandle` | `stopMusicPlayback`, scene stop, epoch |
+| Delayed environment start | scheduled handle, `layerType: 'environment'` | `stopEnvironmentPlayback`, scene stop, epoch |
+| One-shot recurrence | scheduled handle, `layerType: 'scheduled-one-shot'` | `stopOneShotPlayback`, scene stop, epoch |
 | One-shot "mark inactive" follow-up | `scheduledLayerFollowupTimeouts` | `stopOneShotPlayback`, shutdown |
 
 Scheduled handles carry a `layerType` tag for exactly this reason — without it, per-channel cancellation
-could not tell an environment timer from a one-shot timer.
+could not tell an environment timer from a one-shot timer. They also carry the `epoch` they were armed
+under; see below.
+
+### Handles are live objects, and are registered as they are armed
+
+Two rules that look like implementation detail and are not:
+
+**Timer handles are stored in `RuntimeManager` by reference, never copied.** Most of `RuntimeManager`
+clones on both get and set, which is right for plain data and silently fatal here: a handle carries a
+`cancelled` flag that the timer closure reads, so handing out a copy means `handle.cancelled = true`
+mutates a throwaway and the real timer runs anyway. `setMusicSequenceHandle` also clears any handle it
+replaces — overwriting without clearing leaked a timer nothing could reach.
+
+**Each handle registers itself the moment its timer is armed** (`addScheduledLayerHandle`), rather than
+the whole batch being published at the end of `startSoundSceneCycle`. The cycle awaits ambient playback
+before it reaches the end, so batch publication left a window in which a stop saw an empty list,
+cancelled nothing, and the cycle then armed recurring one-shot timers that no later stop could find.
+
+### The scene playback epoch
+
+`startSoundSceneCycle` awaits several Foundry document round-trips before it stores its timer, so a stop
+landing inside that window has nothing to cancel and the cycle goes on to replay the track, restore
+`activeSoundSceneId` and arm a fresh timer. Cancellation alone cannot close that hole, because the thing
+to cancel does not exist yet.
+
+`RuntimeManager` therefore keeps a monotonic **scene playback epoch**. Every stop and every new
+activation calls `bumpScenePlaybackEpoch()`. A cycle carries the epoch it was launched under and checks
+`isStaleSceneEpoch()` after each await, abandoning its work if the epoch has moved — before it commits
+scene state, before it arms the next timer, and stopping the track again if a stop landed mid-`playTrack`.
+Every handle carries its epoch too, so `isHandleDead()` retires even a handle that escaped the registry
+entirely. The epoch is the backstop: cancellation handles the timers you can see, the epoch handles the
+ones you cannot.
 
 ### "Stop" means stop
 
@@ -99,7 +130,10 @@ Cancelled timers stay cancelled until the scene is re-activated.
 
 One deliberate exception: `stopOneShotPlayback` leaves **cue duck-restore timers running**. Those restore
 music and environment volume after a cue ducked them, and skipping them would leave the mix quiet
-forever. See [architecture-cues](architecture-cues).
+forever. The whole-scene verbs take the other route: `stopActiveSoundScene`, `stopMusicPlayback` and
+`activateSoundScene` all call `PlaylistManager.releaseDuckedTracks()`, which restores the baselines once
+and drains the bookkeeping, so a restore timer that outlives the audio it described finds nothing to
+release and leaves the new playback alone. See [architecture-cues](architecture-cues).
 
 ## Layer activity and the overlap guard
 

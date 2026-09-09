@@ -19,8 +19,13 @@ If Minstrel is disabled, or the world is closed, in the 2.5 seconds after a duck
 restore timer is cancelled with everything else and the music and environment tracks keep the reduced
 volume. These are real playlist volumes rather than an overlay, so they persist.
 
-Workaround: raise the affected tracks' volumes in the Playlists sidebar, or stop and restart the
-scene.
+This is now narrower than it was. Any **stop** -- Stop All, Stop Scene, Stop Music -- and any scene
+**activation** releases outstanding ducks and puts the baseline volumes back, so the only way to get
+stuck quiet is to disable the module or close the world inside that 2.5-second window without stopping
+first.
+
+Workaround: press **Stop All**, which restores the baselines. Failing that, raise the affected tracks'
+volumes in the Playlists sidebar.
 
 ## Scene layer rows name the scene playlist, not the source
 

@@ -17,8 +17,8 @@ sidebar.
 
 ## What you need
 
-- Foundry VTT version 13.
-- Coffee Pub Blacksmith, installed and enabled. Minstrel will not run without it.
+- Foundry VTT version 13 or 14.
+- Coffee Pub Blacksmith 14.1.0 or later, installed and enabled. Minstrel will not run without it.
 - At least one playlist with some sounds in it.
 
 ## Minstrel is Gamemaster only

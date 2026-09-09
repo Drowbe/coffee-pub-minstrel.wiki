@@ -24,18 +24,32 @@ sound scene, every cue — is a Foundry playlist, not a setting. The complete se
 | `recentLimit` | world | How many recents to keep |
 | `combatRestoreDelayMs` | world | Delay before restoring audio after combat |
 | `automationRules` | world | Every automation rule (see [architecture-automation](architecture-automation)) |
-| `favorites` | world | Favorited track refs |
-| `favoritePlaylists` | world | Favorited playlist ids |
+| `favorites` | world | **Vestigial.** Registered, never read or written |
+| `favoritePlaylists` | world | **Vestigial.** Registered, never read or written |
 | `recents` | world | Recently played track refs |
-| `windowStateMinstrel` | world | Selected tab, selections, search boxes, window position |
+| `windowStateMinstrel` | client | Selected tab, selections, search boxes, window position |
 
 The first three are user-facing config; the rest are data the module maintains and are hidden from the
-settings sheet.
+settings sheet. `windowStateMinstrel` is the only one scoped per client, which is what you want for a
+window position and a remembered tab.
+
+### The two favourites settings are dead — favourites live on documents
+
+`favorites` and `favoritePlaylists` are registered, and `StorageManager` still exposes
+`getFavorites` / `saveFavorites` / `getFavoritePlaylists` / `saveFavoritePlaylists` for them, but
+**nothing in the module calls any of the four.** Favourites are stored as document flags instead:
+`favoriteTrack` on a `PlaylistSound` and `favoritePlaylist` on a `Playlist`, both read through
+`PlaylistManager.getPlaylistSummary()`.
+
+This matters because the dead names are a trap. `PlaylistManager.getFavoritePlaylists()` is the live
+one and reads the flag; `StorageManager.getFavoritePlaylists()` is the dead one and reads the setting.
+They differ only by the manager they hang off. Anyone diagnosing a favourites problem from the storage
+layer will find the setting first and conclude it is empty for the wrong reason.
 
 ## Everything is sanitized on read, not trusted on write
 
-`getAutomationRules`, `getFavorites`, `getFavoritePlaylists`, `getRecents` and `getWindowState` all run
-their stored value through a sanitizer before returning it. This is the module's actual schema
+`getAutomationRules`, `getRecents` and `getWindowState` all run their stored value through a sanitizer
+before returning it (so do `getFavorites` and `getFavoritePlaylists`, though nothing calls them). This is the module's actual schema
 enforcement: a stored rule missing a field, holding a stale clause type, or written by an older Minstrel
 is normalized at the boundary rather than crashing a consumer downstream.
 

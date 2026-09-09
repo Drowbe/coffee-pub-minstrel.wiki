@@ -58,12 +58,13 @@ deleted or disabled it says that instead.
 Clicking the **Sound Scene** label opens a menu with everything above, plus submenus of your
 favourites. This is the fastest route to starting something new without opening the window at all.
 
-![The menubar quick menu: stop controls and Restart Last Scene above submenus for Sound Scenes, Playlists, One-Shots, Environments and Automations](https://raw.githubusercontent.com/Drowbe/coffee-pub-minstrel/master/documentation/assets/userguide-menubar-contextmenu.webp)
+![The menubar quick menu: stop controls and Restart Last Scene above submenus for Sound Scenes, Music, One-Shots, Environments and Automations](https://raw.githubusercontent.com/Drowbe/coffee-pub-minstrel/master/documentation/assets/userguide-menubar-contextmenu.webp)
 
 The five submenus each list what you have hearted elsewhere:
 
 - **Sound Scenes** -- your favourite scenes. Pick one to start it.
-- **Playlists** -- your favourite playlists.
+- **Music** -- your favourite music tracks first, then your favourite playlists. Pick a track to play
+  it, or a playlist to start the whole thing.
 - **One-Shots** -- your favourite cues. Pick one to fire it.
 - **Environments** -- your favourite environment tracks.
 - **Automations** -- your favourite automation rules. Picking one runs it, **but its conditions still
@@ -74,6 +75,18 @@ The five submenus each list what you have hearted elsewhere:
 A submenu is empty until you heart something for it, so if the menu looks bare, that is why -- go and
 favourite the handful of things you want tonight.
 
-Note that the **Playlists** submenu is currently described as "Favorite environment tracks", the same
-description as the Environments entry. The submenu itself lists your favourite playlists correctly;
-only the description line is wrong.
+### Two different hearts feed the Music submenu
+
+This one catches people out. Minstrel has **two separate favourites, drawn with the same heart icon**:
+
+- The heart on a **track row** favourites that track.
+- The heart in a **playlist's group header** -- up in the header bar with the mode and play buttons,
+  not on any track row -- favourites the whole playlist.
+
+The **Music** submenu lists both, tracks first. If you have hearted a shelf of music tracks and the
+submenu still looks empty, you almost certainly want the track hearts, which is the common case: reach
+for the battle theme, not for the playlist it lives in. The playlist header heart is dimmer than the
+track hearts until it is active, which is why it is easy to miss.
+
+Favourite **music** tracks appear under Music, favourite **environment** tracks under Environments, and
+favourite **cues** under One-Shots -- so a track shows up in the submenu matching its channel.

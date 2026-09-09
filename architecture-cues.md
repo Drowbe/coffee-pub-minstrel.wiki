@@ -49,8 +49,8 @@ match its own copy and the "legacy" resolution would be a no-op that looks like 
 order is not negotiable:
 
 1. **Reject if disabled, trackless, or on cooldown.**
-2. **Duck**, if `duckOthers` — snapshot the current music and ambient volumes, then fade those tracks to
-   0.45. The snapshot is taken *before* the cue plays, so the restore targets the pre-cue mix.
+2. **Duck**, if `duckOthers` — record a baseline volume per track and fade those tracks to 0.45 of it.
+   The baseline is recorded *before* the cue plays, so the restore targets the pre-cue mix.
 3. **Play** on the `cue` channel, non-exclusive, no fade-in.
 4. **Schedule the duck restore** at a flat 2500ms.
 5. **Record** the cue as recent, arm its cooldown, and — if `stopOnSceneChange` — add its ref to the
@@ -66,6 +66,21 @@ is the first thing to look at if someone reports the mix "coming back too early.
 The restore timer is registered as a module deferred timeout, so shutdown cancels it. That has a
 consequence worth stating: **shutting down mid-duck leaves the mix ducked.** The volumes are real
 `PlaylistSound` volumes, not an overlay.
+
+### Ducking is refcounted against a baseline, not against the current volume
+
+Reading "the current volume" at trigger time is wrong, and was a real bug. A cue's own `playTrack` call
+runs `syncRuntimeLayers()`, which re-reads `runtimeState.musicTrack.volume` straight off the
+already-ducked `PlaylistSound` document. A second cue firing inside the 2.5s restore window therefore
+captured the *ducked* value as its "original" and restored to that — so every overlapping pair of cues
+ratcheted the music quieter and left it there. One cue alone was never affected, which is why this only
+appeared under rapid cue-board use.
+
+`RuntimeManager.beginDuckTrack` records the baseline once, on the first duck of a given track, and
+refcounts subsequent ducks. `endDuckTrack` decrements and returns the baseline only on the last release.
+Overlapping cues therefore all duck to the same level instead of compounding, and exactly one restore
+happens. `drainDuckedTracks` hands back every outstanding baseline and forgets them, which is what the
+scene stop and activation paths use to make a stale restore inert.
 
 ### The cue-end timer always schedules
 
@@ -106,4 +121,9 @@ does not stack duplicate refs.
 - Because they share a channel, **Stop One-Shots stops both** — scene one-shots and triggered cues alike
   — and clears the active cue refs. It deliberately does *not* cancel the duck-restore timers, which must
   still fire or the mix stays quiet. This asymmetry is the subtlest thing in the stop path.
+- The whole-scene verbs handle it differently: `stopActiveSoundScene`, `stopMusicPlayback` and
+  `activateSoundScene` call `PlaylistManager.releaseDuckedTracks()`, restoring the baselines immediately
+  and draining the refcounts. A restore timer that fires afterwards finds nothing outstanding and does
+  nothing — which is what stops a cue's 2.5s restore from stamping the old scene's volumes onto whatever
+  the new scene has just started.
 - `getCues()` is cached (`cueCache`); every write path calls `invalidateCache()`.

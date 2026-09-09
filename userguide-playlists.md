@@ -51,10 +51,19 @@ set it on the layer inside that scene instead -- see the sound scenes guide.
 ## Mark what you want within reach
 
 Click the heart on a track or a playlist to favourite it. Favourites appear in the Playlist Rack on
-the Dashboard, which is where you want them during play.
+the Dashboard, which is where you want them during play, and in the menubar quick menu.
+
+These are **two separate favourites drawn with the same icon**, and the difference matters. The heart
+on a *track row* favourites that track. The heart in a *playlist's group header* -- up beside the mode
+and play buttons, not on any track row -- favourites the whole playlist. The header heart is dimmer
+than the track hearts until it is active, so it is easy to overlook.
 
 Favourite a *playlist* when you will want several of its tracks and would rather pick at the table.
-Favourite a *track* when you know exactly which sound you want.
+Favourite a *track* when you know exactly which sound you want -- this is the common case.
+
+Where a favourite shows up in the menubar quick menu follows the track's channel: music tracks and
+favourite playlists under **Music**, environment tracks under **Environments**, cues under
+**One-Shots**.
 
 ## Change how a playlist plays
 
