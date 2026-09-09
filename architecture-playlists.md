@@ -106,6 +106,25 @@ scene stop, and the playback-normalization pass, not just the play paths. Post-g
 resolved no-ops. A UI-driven action is safe by construction: the click that triggered it is itself the
 unlocking gesture.
 
+### The gate you will forget is the one on a read path
+
+Every playback verb gates, because every playback verb is obviously a write. The one that escaped for a
+long time was `persistSoundDurationFlag`: it hangs off `getTrackDurationSeconds()`, which reads. Probing
+a duration and opportunistically persisting it as a flag is a **write disguised as a cache warm**, so no
+caller believed it was writing anything, and it fired from any render. A world loading with a playlist
+mid-playback restores those documents as `playing: true` while audio is still locked, and the first
+probe threw.
+
+It is also structurally unattributable. `setFlag` resolves before core's update hook chain runs, so
+Minstrel's frames are already off the stack when the error is raised: Foundry reports every frame as
+`foundry.mjs` and tags it `[No packages detected]`. A module bug that can never be attributed to the
+module is a category worth knowing exists.
+
+The rule that generalizes: **any path that can touch a `PlaylistSound` document must gate on unlock,
+whether or not the function reads like a writer.** Where the write is discretionary — a cache warm, a
+denormalization, a convenience flag — the cheapest correct gate is to skip entirely while locked rather
+than await, since the next call after unlock will do it anyway.
+
 ## Caches
 
 `invalidateCache(...keys)` clears the derived selector caches (playlist summary, track options, now
